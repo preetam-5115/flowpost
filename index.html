@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowPost – Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_Z2xvcmlvdXMtY2FpbWFuLTc5LmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://glorious-caiman-79.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  type="text/javascript">
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #12355B;
+      --deep: #420039;
+      --orange: #FF570A;
+      --orange-dark: #E04800;
+      --red: #D72638;
+      --bg: #F5F7FA;
+      --border: #E2E8F0;
+      --muted: #718096;
+      --text: #1A202C;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--deep) 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(255,87,10,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(66,0,57,0.4) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05);
+      width: 100%;
+      max-width: 440px;
+      padding: 52px 44px;
+      position: relative;
+      animation: slideUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      font-family: 'Sora', sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      text-align: center;
+      background: linear-gradient(135deg, var(--navy), var(--deep));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--orange);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      vertical-align: middle;
+      margin-left: 6px;
+      -webkit-text-fill-color: white;
+    }
+
+    .sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin: 8px 0 36px;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--navy);
+      margin-bottom: 7px;
+      letter-spacing: 0.02em;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #FAFAFA;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 4px rgba(18,53,91,0.1);
+      background: white;
+    }
+
+    .forgot { text-align: right; margin-top: 7px; }
+    .forgot a { color: var(--orange); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .forgot a:hover { text-decoration: underline; }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255,87,10,0.35);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .footer-link {
+      text-align: center;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-link a {
+      color: var(--orange);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .footer-link a:hover { text-decoration: underline; }
+
+    .error-box {
+      background: #FFF5F5;
+      border: 1px solid #FEB2B2;
+      color: var(--red);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .error-box.show { display: block; }
+
+    /* Clerk custom container */
+    #clerk-auth { min-height: 200px; }
+
+    .loading-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 40px 0;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">FlowPost</div>
+  <p class="sub">Modern discussion platform</p>
+
+  <div id="clerk-auth">
+    <div class="loading-state">Loading authentication…</div>
+  </div>
+
+  <div id="manual-auth" style="display:none">
+    <div class="error-box" id="loginError"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginEmail">Email or Username</label>
+        <input type="text" id="loginEmail" placeholder="Enter your email or username" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" required>
+        <div class="forgot"><a href="#">Forgot password?</a></div>
+      </div>
+      <button type="submit" class="btn-primary">Log In</button>
+    </form>
+
+    <div class="footer-link">Don't have an account? <a href="signup.html">Sign up</a></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('load', async () => {
+  try {
+    await window.Clerk.load();
+
+    if (window.Clerk.user) {
+      window.location.href = 'feed.html';
+      return;
+    }
+
+    document.getElementById('clerk-auth').innerHTML = '';
+    window.Clerk.mountSignIn(document.getElementById('clerk-auth'), {
+      afterSignInUrl: 'feed.html',
+      afterSignUpUrl: 'feed.html',
+      routing: 'hash',
+      appearance: {
+        variables: {
+          colorPrimary: '#12355B',
+          colorDanger: '#D72638',
+          borderRadius: '10px',
+          fontFamily: 'IBM Plex Sans, sans-serif',
+        },
+        elements: {
+          card: { boxShadow: 'none', padding: '0' },
+          headerTitle: { display: 'none' },
+          headerSubtitle: { display: 'none' },
+          socialButtonsBlockButton: { borderRadius: '10px' },
+          formButtonPrimary: {
+            background: 'linear-gradient(135deg, #FF570A, #E04800)',
+            borderRadius: '10px',
+            fontFamily: 'IBM Plex Sans, sans-serif',
+          }
+        }
+      }
+    });
+  } catch (e) {
+    document.getElementById('clerk-auth').style.display = 'none';
+    document.getElementById('manual-auth').style.display = 'block';
+    console.warn('Clerk not configured. Using local auth fallback.', e);
+  }
+});
+
+// ─── Fallback local auth ───────────────────────────────────────────────
+document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const id = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPass').value;
+  const users = JSON.parse(localStorage.getItem('fp_users') || '{}');
+
+  let found = null;
+  for (const [un, ud] of Object.entries(users)) {
+    if ((un === id || ud.email === id) && ud.password === pw) { found = { un, ud }; break; }
+  }
+
+  if (found) {
+    localStorage.setItem('fp_session', JSON.stringify({ username: found.un, ...found.ud }));
+    window.location.href = 'feed.html';
+  } else {
+    const el = document.getElementById('loginError');
+    el.textContent = 'Invalid credentials. Try again or sign up.';
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 4000);
+  }
+});
+</script>
+</body>
+</html>

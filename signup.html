@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowPost – Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_Z2xvcmlvdXMtY2FpbWFuLTc5LmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://glorious-caiman-79.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  type="text/javascript">
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #12355B; --deep: #420039; --orange: #FF570A;
+      --orange-dark: #E04800; --red: #D72638;
+      --border: #E2E8F0; --muted: #718096; --text: #1A202C;
+    }
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--deep) 100%);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; position: relative; overflow: hidden;
+    }
+    body::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(255,87,10,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(66,0,57,0.4) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .card {
+      background: white; border-radius: 20px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.35);
+      width: 100%; max-width: 460px;
+      padding: 48px 44px;
+      animation: slideUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+      max-height: 92vh; overflow-y: auto;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .logo {
+      font-family: 'Sora', sans-serif; font-size: 32px; font-weight: 800;
+      text-align: center;
+      background: linear-gradient(135deg, var(--navy), var(--deep));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .badge {
+      display: inline-block; background: var(--orange); color: white;
+      padding: 3px 10px; border-radius: 5px; font-size: 10px; font-weight: 700;
+      vertical-align: middle; margin-left: 6px; -webkit-text-fill-color: white;
+    }
+    .sub { text-align: center; color: var(--muted); font-size: 14px; margin: 8px 0 32px; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: 600; font-size: 13px; color: var(--navy); margin-bottom: 6px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"] {
+      width: 100%; padding: 11px 14px; border: 2px solid var(--border); border-radius: 10px;
+      font-family: inherit; font-size: 14px; color: var(--text); background: #FAFAFA;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      outline: none; border-color: var(--navy);
+      box-shadow: 0 0 0 4px rgba(18,53,91,0.1); background: white;
+    }
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      color: white; border: none; padding: 14px; border-radius: 10px;
+      font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+      margin-top: 8px; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,87,10,0.35); }
+    .footer-link { text-align: center; margin-top: 22px; color: var(--muted); font-size: 13px; }
+    .footer-link a { color: var(--orange); text-decoration: none; font-weight: 700; }
+    .footer-link a:hover { text-decoration: underline; }
+    .error-box {
+      background: #FFF5F5; border: 1px solid #FEB2B2; color: var(--red);
+      padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none;
+    }
+    .error-box.show { display: block; }
+    .loading-state { text-align: center; color: var(--muted); font-size: 14px; padding: 40px 0; }
+    #clerk-auth-signup { min-height: 200px; }
+    @media (max-width: 480px) { .card { padding: 32px 22px; } }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">FlowPost</div>
+  <p class="sub">Create your account</p>
+
+  <div id="clerk-auth-signup">
+    <div class="loading-state">Loading authentication…</div>
+  </div>
+  <div id="manual-signup" style="display:none">
+    <div class="error-box" id="signupError"></div>
+    <form id="signupForm">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="sFullName" placeholder="Your full name" required>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="sUsername" placeholder="Pick a unique username" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="sEmail" placeholder="your@email.com" required>
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="sDob" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="sPass" placeholder="At least 6 characters" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="sConfirm" placeholder="Re-enter password" required minlength="6">
+      </div>
+      <button type="submit" class="btn-primary">Create Account</button>
+    </form>
+    <div class="footer-link">Already have an account? <a href="index.html">Log in</a></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('load', async () => {
+  try {
+    await window.Clerk.load();
+    if (window.Clerk.user) { window.location.href = 'feed.html'; return; }
+    document.getElementById('clerk-auth-signup').innerHTML = '';
+    window.Clerk.mountSignUp(document.getElementById('clerk-auth-signup'), {
+      afterSignUpUrl: 'feed.html',
+      afterSignInUrl: 'feed.html',
+      routing: 'hash',
+      appearance: {
+        variables: {
+          colorPrimary: '#12355B', colorDanger: '#D72638',
+          borderRadius: '10px', fontFamily: 'IBM Plex Sans, sans-serif',
+        },
+        elements: {
+          card: { boxShadow: 'none', padding: '0' },
+          headerTitle: { display: 'none' },
+          headerSubtitle: { display: 'none' },
+          formButtonPrimary: {
+            background: 'linear-gradient(135deg, #FF570A, #E04800)',
+            borderRadius: '10px', fontFamily: 'IBM Plex Sans, sans-serif',
+          }
+        }
+      }
+    });
+  } catch(e) {
+    document.getElementById('clerk-auth-signup').style.display = 'none';
+    document.getElementById('manual-signup').style.display = 'block';
+  }
+});
+
+document.getElementById('signupForm')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const fullName = document.getElementById('sFullName').value.trim();
+  const username = document.getElementById('sUsername').value.trim().toLowerCase();
+  const email = document.getElementById('sEmail').value.trim();
+  const dob = document.getElementById('sDob').value;
+  const pass = document.getElementById('sPass').value;
+  const confirm = document.getElementById('sConfirm').value;
+
+  const showErr = msg => {
+    const el = document.getElementById('signupError');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 5000);
+  };
+
+  if (pass !== confirm) return showErr('Passwords do not match.');
+  if (pass.length < 6) return showErr('Password must be at least 6 characters.');
+
+  const age = new Date().getFullYear() - new Date(dob).getFullYear();
+  if (age < 13) return showErr('You must be at least 13 to sign up.');
+
+  const users = JSON.parse(localStorage.getItem('fp_users') || '{}');
+  if (users[username]) return showErr('Username already taken.');
+  if (Object.values(users).some(u => u.email === email)) return showErr('Email already registered.');
+
+  const ud = { username, fullName, email, dob, password: pass, bio: '', avatar: '', createdAt: new Date().toISOString() };
+  users[username] = ud;
+  localStorage.setItem('fp_users', JSON.stringify(users));
+  localStorage.setItem('fp_session', JSON.stringify(ud));
+  window.location.href = 'feed.html';
+});
+</script>
+</body>
+</html>
